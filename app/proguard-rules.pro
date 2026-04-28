@@ -2,9 +2,9 @@
 # 1. Project Specific
 #-------------------------------------------------
 # Preserve data models for Gson mapping
--keep class com.hit.box.model.** { *; }
--keep class com.hit.box.helper.model.** { *; }
--keep class com.hit.box.helper.monetize.** { *; }
+-keep class com.gamevoiverse.hitbox.model.** { *; }
+-keep class com.gamevoiverse.hitbox.helper.model.** { *; }
+-keep class com.gamevoiverse.hitbox.helper.monetize.** { *; }
 
 # Preserve Javascript interfaces and Annotations
 -keepattributes *Annotation*,InnerClasses,EnclosingMethod,Signature,Exceptions

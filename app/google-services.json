@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "991135899647",
-    "project_id": "hit-box-caa99",
-    "storage_bucket": "hit-box-caa99.firebasestorage.app"
+    "project_number": "20649462370",
+    "project_id": "hit-box-d1519",
+    "storage_bucket": "hit-box-d1519.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:991135899647:android:ebf5f04417698dd1d691ca",
+        "mobilesdk_app_id": "1:20649462370:android:7df681a6b95e040e159f3b",
         "android_client_info": {
-          "package_name": "com.hit.box"
+          "package_name": "com.gamevoiverse.hitbox"
         }
       },
       "oauth_client": [
         {
-          "client_id": "991135899647-fbb06oeskr7at502aa1qk6hjpt9apefm.apps.googleusercontent.com",
+          "client_id": "20649462370-1n8lojdm66coe9muheiujj3j20crgmje.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.hit.box",
+            "package_name": "com.gamevoiverse.hitbox",
             "certificate_hash": "3a34d33b1ea269ef2e62b62c8c199cdd31ea38a5"
           }
         },
         {
-          "client_id": "991135899647-fntv0jq37agave4c5g4fpsmmcr6jdnpj.apps.googleusercontent.com",
+          "client_id": "20649462370-4bekshv1ae82p3apbrffhh2evfach2iq.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAodoXKHHxGkRXU_kw2zOEhCCs79A_lzQM"
+          "current_key": "AIzaSyDGQvQesLNcTEnIspq4BFlKQ2AIeT-e9Dg"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "991135899647-fntv0jq37agave4c5g4fpsmmcr6jdnpj.apps.googleusercontent.com",
+              "client_id": "20649462370-4bekshv1ae82p3apbrffhh2evfach2iq.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

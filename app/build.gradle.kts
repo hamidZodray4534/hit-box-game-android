@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.hit.box"
+    namespace = "com.gamevoiverse.hitbox"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.hit.box"
+        applicationId = "com.gamevoiverse.hitbox"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -51,6 +51,15 @@ android {
     kotlin {
         compilerOptions {
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+        }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += "**/*.so"
+        }
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
 }
@@ -106,7 +115,7 @@ dependencies {
     implementation("com.inmobi.monetization:inmobi-ads-kotlin:10.8.0")
     implementation("com.google.ads.mediation:facebook:6.17.0.0")
     implementation("com.vungle:vungle-ads:7.4.2")
-    implementation("com.pangle.global:pag-sdk:7.2.0.6")
+    implementation("com.pangle.global:pag-sdk:7.9.0.9")
     // Fyber FairBid SDK
     implementation("com.fyber:fairbid-sdk:3.62.0")
 
