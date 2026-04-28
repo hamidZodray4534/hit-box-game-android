@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "991135899647",
+    "project_id": "hit-box-caa99",
+    "storage_bucket": "hit-box-caa99.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:991135899647:android:ebf5f04417698dd1d691ca",
+        "android_client_info": {
+          "package_name": "com.hit.box"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "991135899647-fbb06oeskr7at502aa1qk6hjpt9apefm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hit.box",
+            "certificate_hash": "3a34d33b1ea269ef2e62b62c8c199cdd31ea38a5"
+          }
+        },
+        {
+          "client_id": "991135899647-fntv0jq37agave4c5g4fpsmmcr6jdnpj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAodoXKHHxGkRXU_kw2zOEhCCs79A_lzQM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "991135899647-fntv0jq37agave4c5g4fpsmmcr6jdnpj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
