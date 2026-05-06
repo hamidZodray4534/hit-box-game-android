@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.gamevoiverse.hitbox"
+    namespace = "com.gamevoiverse.hitboxsmash"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.gamevoiverse.hitbox"
+        applicationId = "com.gamevoiverse.hitboxsmash"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -77,6 +77,9 @@ dependencies {
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
+    // Install Referrer
+    implementation("com.android.installreferrer:installreferrer:2.2")
 
     // Google Play Services
     implementation("com.google.android.gms:play-services-auth:21.2.0")
