@@ -92,6 +92,13 @@ class LoginViewModel : ViewModel() {
                                     inter_id = adx.interstitial_unit_id
                                 )
                                 com.gamevoiverse.hitboxsmash.helper.AppManager.getInstance(AppController.instance.applicationContext).saveAdx(mappedAdx)
+
+                                // Save OneSignal App ID immediately on first login so notifications work
+                                splashResult.data.data.onesignal_app_id?.takeIf { it.isNotBlank() }?.let {
+                                    Constant.setString(AppController.instance.applicationContext, Constant.ONE_SIGNAL_ID, it)
+                                    // Trigger immediate initialization now that we have the ID
+                                    com.gamevoiverse.hitboxsmash.helper.monetize.SdkInitManager.initOneSignalNow(AppController.instance.applicationContext)
+                                }
                             }
 
                             _event.value = LoginEvent.NavigateToMain(mappedUser)

@@ -398,6 +398,7 @@
                             android:src="@drawable/play_video" />
 
                         <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/tvWatchAdText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/epilogue_black"

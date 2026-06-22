@@ -12,7 +12,8 @@ data class SplashData(
     val adx_task_history: List<Any>,
     val app_update: AppUpdate?,
     val app_maintenance: AppMaintenance?,
-    val url: Url?
+    val url: Url?,
+    val onesignal_app_id: String?
 )
 
 data class AdxAccount(
@@ -51,5 +52,6 @@ data class AppMaintenance(
 
 data class Url(
     val privacy_policy: String,
-    val term_condition: String
+    val term_condition: String,
+    val more_games_link: String?
 )

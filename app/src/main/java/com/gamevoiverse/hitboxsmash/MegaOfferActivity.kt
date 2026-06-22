@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
@@ -29,7 +30,7 @@ class MegaOfferActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMegaOfferBinding
     private val viewModel: MegaOfferViewModel by viewModels()
 
-   
+
     private var rewardCount: Int = 0
     private var offerId: Int = 0
 
@@ -73,13 +74,14 @@ class MegaOfferActivity : AppCompatActivity() {
 
 
     private fun updateRewardLabel() {
-        val text = "Collect $rewardCount coins"
+        val text = "+ $rewardCount"
         binding.tvRateSub.text = text
     }
 
     private fun setupClickListeners() {
         binding.btnWatchAd.setOnClickListener {
-            binding.btnWatchAd.isEnabled = true
+            binding.btnWatchAd.isEnabled = false
+            binding.tvWatchAdText.text = "Reward Loading..."
             showRewardedAd()
         }
 
@@ -102,6 +104,7 @@ class MegaOfferActivity : AppCompatActivity() {
                     setResult(Activity.RESULT_OK, returnIntent)
                     finish()
                 }
+
                 is MegaOfferViewModel.Event.AdFailed -> {
                     val returnIntent = Intent().apply {
                         putExtra("EXTRA_AD_FAILED", true)
@@ -109,21 +112,33 @@ class MegaOfferActivity : AppCompatActivity() {
                     setResult(Activity.RESULT_OK, returnIntent)
                     finish()
                 }
+
                 is MegaOfferViewModel.Event.AdSkipped -> {
-                    Toast.makeText(this, "Watch the full ad to earn your reward!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        "Watch the full ad to earn your reward!",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     binding.btnWatchAd.isEnabled = true
+                    binding.tvWatchAdText.text = "Watch Ad"
                 }
+
                 is MegaOfferViewModel.Event.AlreadyClaimed -> {
                     Toast.makeText(this, "Already claim this task", Toast.LENGTH_LONG).show()
                     binding.btnWatchAd.isEnabled = true
+                    binding.tvWatchAdText.text = "Watch Ad"
                 }
+
                 is MegaOfferViewModel.Event.DailyLimit -> {
                     Toast.makeText(this, event.message, Toast.LENGTH_LONG).show()
                     binding.btnWatchAd.isEnabled = true
+                    binding.tvWatchAdText.text = "Watch Ad"
                 }
+
                 is MegaOfferViewModel.Event.Error -> {
                     showErrorDialog(event.message)
                     binding.btnWatchAd.isEnabled = true
+                    binding.tvWatchAdText.text = "Watch Ad"
                 }
             }
             viewModel.clearEvent()
@@ -132,7 +147,7 @@ class MegaOfferActivity : AppCompatActivity() {
 
     private fun showRewardedAd() {
 
-        val config =AppManager.getInstance(this).getAdNetworkConfigForSection("Game Play Screen")
+        val config = AppManager.getInstance(this).getAdNetworkConfigForSection("Game Play Screen")
 
         if (config != null) {
             val json = com.google.gson.Gson().toJson(config)
@@ -144,17 +159,28 @@ class MegaOfferActivity : AppCompatActivity() {
                 task_id = "",
                 isClick = true,
                 onCompleteCallback = { _, _ ->
-                    if (Constant.getString(this@MegaOfferActivity, Constant.MEGA_OFFER_ACTIVE) != "1") {
-                        Log.w(TAG, "► Ad completed but MEGA_OFFER_ACTIVE is not 1. User might not have clicked the ad.")
+                    binding.tvWatchAdText.text = "Watch Ad"
+                    if (Constant.getString(
+                            this@MegaOfferActivity,
+                            Constant.MEGA_OFFER_ACTIVE
+                        ) != "1"
+                    ) {
+                        Log.w(
+                            TAG,
+                            "► Ad completed but MEGA_OFFER_ACTIVE is not 1. User might not have clicked the ad."
+                        )
                         binding.btnWatchAd.isEnabled = true
                     } else {
                         binding.btnWatchAd.isEnabled = false
-                        Log.d(TAG, "► Ad completed and MEGA_OFFER_ACTIVE is 1. Waiting for user to return from store.")
+                        Log.d(
+                            TAG,
+                            "► Ad completed and MEGA_OFFER_ACTIVE is 1. Waiting for user to return from store."
+                        )
                         DialogUtils.showLoading(this@MegaOfferActivity)
                     }
                 },
                 onFailedCallback = {
-
+                    binding.tvWatchAdText.text = "Watch Ad"
                     Log.e(TAG, "All ad networks failed")
                     Toast.makeText(this, "Ad not ready.", Toast.LENGTH_SHORT).show()
                     binding.btnWatchAd.isEnabled = true
@@ -164,14 +190,17 @@ class MegaOfferActivity : AppCompatActivity() {
             Log.w(TAG, "No Ad config found")
             Toast.makeText(this, "Ad not available right now.", Toast.LENGTH_SHORT).show()
             binding.btnWatchAd.isEnabled = true
+            binding.tvWatchAdText.text = "Watch Ad"
         }
     }
 
     private fun applyImmersiveMode() {
         // Draw edge-to-edge but set the status bar color so it doesn't look like an overlap.
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = androidx.core.content.ContextCompat.getColor(this, R.color.status_bar_color)
-        window.navigationBarColor = androidx.core.content.ContextCompat.getColor(this, R.color.bottom_bar_color)
+        window.statusBarColor =
+            androidx.core.content.ContextCompat.getColor(this, R.color.status_bar_color)
+        window.navigationBarColor =
+            androidx.core.content.ContextCompat.getColor(this, R.color.bottom_bar_color)
 
         WindowInsetsControllerCompat(window, window.decorView).let { ctrl ->
             ctrl.isAppearanceLightStatusBars = false
@@ -183,35 +212,52 @@ class MegaOfferActivity : AppCompatActivity() {
         super.onResume()
         applyImmersiveMode()
 
-        val getSubId= Constant.getString(this, Constant.SUB_ID)
+        val getSubId = Constant.getString(this, Constant.SUB_ID)
 
-        val getClickId = Constant.getString(this,Constant.CLICK_ID)
+        val getClickId = Constant.getString(this, Constant.CLICK_ID)
 
 
         // Existing business logic: verify app install after returning from store
         if (Constant.getString(this, Constant.MEGA_OFFER_ACTIVE) == "1") {
-          DialogUtils.showLoading(this)
+            DialogUtils.showLoading(this)
 
             val storedMb = Constant.getString(this, Constant.RUNNING_MB).toIntOrNull() ?: 0
             val mediaSize = AppManager.getInstance(this).getMegaOfferSettings()?.media_size ?: 0
             val mbThreshold = storedMb + mediaSize
-            val currentMb = com.gamevoiverse.hitboxsmash.utills.StringUtil.getStoreMb(this).toIntOrNull() ?: 0
+            val currentMb =
+                com.gamevoiverse.hitboxsmash.utills.StringUtil.getStoreMb(this).toIntOrNull() ?: 0
 
-            Log.d(TAG, "onResume Verify: stored=$storedMb, mediaSize=$mediaSize, current=$currentMb")
+            Log.d(
+                TAG,
+                "onResume Verify: stored=$storedMb, mediaSize=$mediaSize, current=$currentMb"
+            )
 
             if (currentMb >= mbThreshold) {
                 Constant.setString(this, Constant.MEGA_OFFER_ACTIVE, "0")
                 val settings = AppManager.getInstance(this).getMegaOfferSettings()
                 val finalOfferId = if (offerId > 0) offerId else settings?.id ?: 0
-               // val finalOfferId =  settings?.id ?: 0
+                // val finalOfferId =  settings?.id ?: 0
                 val offerType = settings?.slug ?: "mega-offer"
 
                 if (finalOfferId > 0) {
-                    Log.d(TAG, "► Install check passed. Calling creditMegaOffer for ID: $finalOfferId, Type: $offerType")
-                    viewModel.creditMegaOffer(finalOfferId.toString(), offerType,getClickId,getSubId)
+                    Log.d(
+                        TAG,
+                        "► Install check passed. Calling creditMegaOffer for ID: $finalOfferId, Type: $offerType"
+                    )
+                    viewModel.creditMegaOffer(
+                        this@MegaOfferActivity,
+                        finalOfferId.toString(),
+                        offerType,
+                        getClickId,
+                        getSubId
+                    )
                 } else {
-                    Log.e(TAG, "► Install check passed BUT offerId is unknown. Falling back to local reward logic.")
-                    val gemReward = AppManager.getInstance(this).getMegaOfferSettings()?.win_gem_reward ?: 1
+                    Log.e(
+                        TAG,
+                        "► Install check passed BUT offerId is unknown. Falling back to local reward logic."
+                    )
+                    val gemReward =
+                        AppManager.getInstance(this).getMegaOfferSettings()?.win_gem_reward ?: 1
                     viewModel.onRewardEarned(rewardAmount = gemReward, coinReward = rewardCount)
                 }
             } else {
@@ -226,8 +272,12 @@ class MegaOfferActivity : AppCompatActivity() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.failed_dialog)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        dialog.window?.attributes?.windowAnimations = R.style.DialogAnimation
+        dialog.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.window?.setGravity(Gravity.BOTTOM)
+        dialog.window?.attributes?.windowAnimations = R.style.BottomDialogAnimation
 
         dialog.findViewById<View>(R.id.btnCancel).setOnClickListener {
             dialog.dismiss()
@@ -250,12 +300,16 @@ class MegaOfferActivity : AppCompatActivity() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.failed_dialog)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        dialog.window?.attributes?.windowAnimations = R.style.DialogAnimation
+        dialog.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.window?.setGravity(Gravity.BOTTOM)
+        dialog.window?.attributes?.windowAnimations = R.style.BottomDialogAnimation
 
         dialog.findViewById<android.widget.TextView>(R.id.tvFailedTitle)?.text = "Claim Failed"
         dialog.findViewById<android.widget.TextView>(R.id.tvFailedDesc)?.text = message
-        
+
         dialog.findViewById<View>(R.id.btnCancel).setOnClickListener {
             dialog.dismiss()
         }
@@ -267,6 +321,7 @@ class MegaOfferActivity : AppCompatActivity() {
         dialog.setCancelable(false)
         dialog.show()
     }
+
     companion object {
         private const val TAG = "MegaOfferActivity"
     }

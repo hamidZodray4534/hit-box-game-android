@@ -77,7 +77,7 @@ object SdkInitManager {
 
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             try {
-                val appId = "AppManager.getInstance(context).getSetting()?.app_config?.onesignal_app_id"
+                val appId = com.gamevoiverse.hitboxsmash.Constant.getString(context, com.gamevoiverse.hitboxsmash.Constant.ONE_SIGNAL_ID)
 
                 if (appId.isNullOrBlank()) {
                     Log.d(TAG, "No OneSignal app ID configured — skipped")
@@ -117,7 +117,7 @@ object SdkInitManager {
                             val appContext = context.applicationContext
                             val additionalData =
                                 event.notification.additionalData   // your JSON data{}
-                            val launchURL = event.notification.launchURL        // zodrewards://...
+                            val launchURL = event.notification.launchURL        // hitboxsmash://...
 
                             Log.d(
                                 TAG,
@@ -161,5 +161,97 @@ object SdkInitManager {
         }, 10_000L)
     }
 
+
+    fun initOneSignalNow(context: Context) {
+        try {
+            val appId = com.gamevoiverse.hitboxsmash.Constant.getString(context, com.gamevoiverse.hitboxsmash.Constant.ONE_SIGNAL_ID)
+
+            if (appId.isNullOrBlank()) {
+                Log.d(TAG, "initOneSignalNow: No OneSignal app ID configured — skipped")
+                return
+            }
+
+            com.onesignal.OneSignal.Debug.logLevel = com.onesignal.debug.LogLevel.VERBOSE
+            com.onesignal.OneSignal.initWithContext(context.applicationContext, appId)
+
+            // ── Immediately capture existing subscription ID (already registered devices) ──
+            val existingId = com.onesignal.OneSignal.User.pushSubscription.id
+            if (!existingId.isNullOrBlank()) {
+                OneSignalHolder.subscriptionId = existingId
+                Log.d(TAG, "Existing Subscription ID captured: $existingId")
+            }
+
+            // ── Store subscription ID ────────────────────────────────────
+            com.onesignal.OneSignal.User.pushSubscription.addObserver(
+                object : com.onesignal.user.subscriptions.IPushSubscriptionObserver {
+                    override fun onPushSubscriptionChange(
+                        state: com.onesignal.user.subscriptions.PushSubscriptionChangedState
+                    ) {
+                        val id = state.current.id
+                        if (!id.isNullOrBlank()) {
+                            OneSignalHolder.subscriptionId = id
+                            Log.d(TAG, "Subscription ID stored: $id")
+                        }
+                    }
+                }
+            )
+
+            com.onesignal.OneSignal.User.pushSubscription.optIn()
+
+            // ── Request permission ───────────────────────────────────────
+            CoroutineScope(Dispatchers.Main).launch {
+                val accepted = com.onesignal.OneSignal.Notifications.requestPermission(true)
+                Log.d(TAG, "Notification permission accepted=$accepted")
+            }
+
+            // ── Click listener ───────────────────────────────────────────
+            com.onesignal.OneSignal.Notifications.addClickListener(
+                object : INotificationClickListener {
+                    override fun onClick(event: INotificationClickEvent) {
+                        val appContext = context.applicationContext
+                        val additionalData =
+                            event.notification.additionalData   // your JSON data{}
+                        val launchURL = event.notification.launchURL        // hitboxsmash://...
+
+                        Log.d(
+                            TAG,
+                            "Notification clicked | data=$additionalData | url=$launchURL"
+                        )
+
+                        try {
+                            val intent = when {
+
+                                additionalData != null ->
+                                    NotificationRouter.getIntent(appContext, additionalData)
+
+                                !launchURL.isNullOrBlank() ->
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(launchURL)).apply {
+                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                    }
+
+                                else ->
+                                    appContext.packageManager
+                                        .getLaunchIntentForPackage(appContext.packageName)
+                                        ?.apply {
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                        }
+                            }
+
+                            intent?.let { appContext.startActivity(it) }
+
+                        } catch (ex: Exception) {
+                            Log.e(TAG, "Click handler error", ex)
+                        }
+                    }
+                }
+            )
+
+            Log.d(TAG, "OneSignal initialized immediately")
+
+        } catch (e: Exception) {
+            Log.e(TAG, "initOneSignalNow error", e)
+        }
+    }
 
 }

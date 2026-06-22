@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -351,34 +352,7 @@ class MainActivity : AppCompatActivity() {
             binding.btnClaimReward.visibility = View.GONE
         }
     }
-/*    private fun updateOfferProgressUI() {
-        val maxProgress = getMaxOfferProgress()
-        val displayProgress = if (currentOfferProgress > maxProgress) maxProgress else currentOfferProgress
-        val offerSettings = AppManager.getInstance(this).getMegaOfferSettings()
-        val status = offerSettings?.mega_offer_status ?: "INACTIVE"
-        val claimVisible = status == "ACTIVE" || status == "COMPLETED" || displayProgress >= maxProgress
 
-        binding.tvOfferCount.text = megaOfferClaimCount.toString()
-        binding.pbCollectionProgress.max = maxProgress
-
-        if (claimVisible) {
-            binding.pbCollectionProgress.progress = maxProgress
-            binding.tvProgressPercent.text = "${100}%"
-            binding.tvProgressPercent.visibility = View.VISIBLE
-            binding.tvProgressFraction.visibility = View.GONE
-            binding.btnClaimReward.visibility = View.VISIBLE
-        } else {
-            binding.pbCollectionProgress.progress = displayProgress
-            val percent = if (maxProgress > 0) (displayProgress * 100) / maxProgress else 0
-            binding.tvProgressPercent.text = "${percent}%"
-            binding.tvProgressPercent.visibility = View.VISIBLE
-            val fractionStr =
-                if (displayProgress < 10) "0$displayProgress/$maxProgress" else "$displayProgress/$maxProgress"
-            binding.tvProgressFraction.text = fractionStr
-            binding.tvProgressFraction.visibility = View.VISIBLE
-            binding.btnClaimReward.visibility = View.GONE
-        }
-    }*/
 
     private fun showTargetReachedDialog() {
         val dialog = android.app.Dialog(this)
@@ -388,9 +362,10 @@ class MainActivity : AppCompatActivity() {
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        dialog.window?.attributes?.windowAnimations = R.style.DialogAnimation
+        dialog.window?.setGravity(Gravity.BOTTOM)
+        dialog.window?.attributes?.windowAnimations = R.style.BottomDialogAnimation
 
-        val displayProgress = currentOfferProgress
+        val displayProgress = getMaxOfferProgress()
         val tvTargetMessage = dialog.findViewById<android.widget.TextView>(R.id.tvTargetMessage)
         val text = "You've collected $displayProgress gems! You can\nnow open the Mega Offer Box."
         val spannableString = android.text.SpannableString(text)
@@ -427,7 +402,8 @@ class MainActivity : AppCompatActivity() {
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        dialog.window?.attributes?.windowAnimations = R.style.DialogAnimation
+        dialog.window?.setGravity(Gravity.BOTTOM)
+        dialog.window?.attributes?.windowAnimations = R.style.BottomDialogAnimation
 
         // Change Text for Success
         dialog.findViewById<android.widget.TextView>(R.id.tvTargetTitle).text = "Unlock Successful!"
@@ -459,7 +435,8 @@ class MainActivity : AppCompatActivity() {
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        dialog.window?.attributes?.windowAnimations = R.style.DialogAnimation
+        dialog.window?.setGravity(Gravity.BOTTOM)
+        dialog.window?.attributes?.windowAnimations = R.style.BottomDialogAnimation
 
         // Change Text for ACTIVE state
         dialog.findViewById<android.widget.TextView>(R.id.tvTargetTitle).text = "Mega Offer Active!"

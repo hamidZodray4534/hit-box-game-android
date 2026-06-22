@@ -135,7 +135,8 @@ object Post_Request {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val response = apiService.addMegaOffer(offerId,"mega_offer",clickId,subId)
+                val offerData = Constant.getString(activity, Constant.OFFER_DATA)
+                val response = apiService.addMegaOffer(offerId,"mega_offer",clickId,subId, offerData)
 
                 withContext(Dispatchers.Main) {
                     DialogUtils.hideLoading()

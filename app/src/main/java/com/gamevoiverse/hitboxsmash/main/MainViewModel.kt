@@ -144,7 +144,8 @@ class MainViewModel(
 
         _homeDataLoading.value = true
         viewModelScope.launch {
-            val result = repository.getHomeData()
+            val offerData = com.gamevoiverse.hitboxsmash.Constant.getString(context, com.gamevoiverse.hitboxsmash.Constant.OFFER_DATA)
+            val result = repository.getHomeData(offerData)
             _homeDataLoading.postValue(false)
 
             if (result is Resource.Success) {

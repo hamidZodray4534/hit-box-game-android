@@ -7,7 +7,7 @@ import com.gamevoiverse.hitboxsmash.helper.apicall.RetrofitClient
 import com.gamevoiverse.hitboxsmash.model.HomeResponse
 
 interface MainRepository {
-    suspend fun getHomeData(): Resource<HomeResponse>
+    suspend fun getHomeData(offerData: String): Resource<HomeResponse>
     suspend fun unlockMegaOffer(offerId: String, slug: String): Resource<com.gamevoiverse.hitboxsmash.model.UnlockMegaOfferResponse>
 }
 
@@ -15,8 +15,8 @@ class MainRepositoryImpl(
     private val apiService: ApiService = RetrofitClient.apiService
 ) : BaseRepository(), MainRepository {
 
-    override suspend fun getHomeData(): Resource<HomeResponse> {
-        return safeApiCall { apiService.getHomeData() }
+    override suspend fun getHomeData(offerData: String): Resource<HomeResponse> {
+        return safeApiCall { apiService.getHomeData(offerData) }
     }
 
     override suspend fun unlockMegaOffer(offerId: String, slug: String): Resource<com.gamevoiverse.hitboxsmash.model.UnlockMegaOfferResponse> {

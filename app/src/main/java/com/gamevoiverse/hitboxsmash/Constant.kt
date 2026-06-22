@@ -56,7 +56,12 @@ object Constant {
     const val SIGNUP_STATUS = "signup_status"
     const val CLICK_ID = "click_id"
     const val SUB_ID = "sub_id"
+    const val OFFER_DATA = "offer_data"
     const val TRACKING_DONE = "tracking_done"
+    const val PRIVACY_POLICY = "privacy_policy"
+    const val ONE_SIGNAL_ID = "one_signal_id"
+    const val PLAY_STORE_GAMES_LINK = "playstore_games_link"
+    const val GOOGLE_ID = "google_id"
 
     // Boolean Keys
 

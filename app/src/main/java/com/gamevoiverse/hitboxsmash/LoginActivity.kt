@@ -134,8 +134,10 @@ class LoginActivity : AppCompatActivity() {
 
     private fun launchGoogleSignIn() {
         setSignInLoading(true)
-        val signInIntent = googleSignInClient.signInIntent
-        googleSignInLauncher.launch(signInIntent)
+        googleSignInClient.signOut().addOnCompleteListener {
+            val signInIntent = googleSignInClient.signInIntent
+            googleSignInLauncher.launch(signInIntent)
+        }
     }
 
     // User persistence & navigation

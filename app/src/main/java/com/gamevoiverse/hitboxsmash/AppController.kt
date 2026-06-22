@@ -73,9 +73,9 @@ class AppController : Application(), Application.ActivityLifecycleCallbacks {
         initCritical()
         initSdkStaggered()
 
-        // Schedule OneSignal late so it doesn't block cold-start
+        // Initialize OneSignal immediately so background notifications aren't dropped
         try {
-            SdkInitManager.scheduleOneSignalLate(this)
+            SdkInitManager.initOneSignalNow(this)
         } catch (e: Exception) {
             Log.e(TAG, "OneSignal schedule failed: ${e.message}")
         }

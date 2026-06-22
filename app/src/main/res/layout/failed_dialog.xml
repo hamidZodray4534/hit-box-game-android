@@ -8,7 +8,6 @@
         android:id="@+id/dialog_root"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="32dp"
         android:background="@drawable/bg_dialog_target_reached"
         android:padding="24dp">
 

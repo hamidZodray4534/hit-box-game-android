@@ -15,8 +15,8 @@ class NotificationServiceExtension : INotificationServiceExtension {
     companion object {
         private const val TAG = "NotifServiceExt"
 
-        private const val CHANNEL_ID      = "zod_rewards_channel"
-        private const val CHANNEL_NAME    = "Zod Rewards Notifications"
+        private const val CHANNEL_ID      = "hitbox_smash_channel"
+        private const val CHANNEL_NAME    = "HitBox Smash Notifications"
     }
 
     override fun onNotificationReceived(event: INotificationReceivedEvent) {
@@ -32,7 +32,7 @@ class NotificationServiceExtension : INotificationServiceExtension {
 
         Log.d(TAG, "onNotificationReceived: imageUrl=$imageUrl")
 
-        event.preventDefault()
+        // event.preventDefault() - Removed as we just want to modify and let OneSignal show it
 
   /*      val bitmap: Bitmap? = if (!imageUrl.isNullOrBlank()) {
             try {
@@ -63,9 +63,8 @@ class NotificationServiceExtension : INotificationServiceExtension {
             }
         }*/
 
-        notification.display()
-
-        Log.d(TAG, "Notification displayed with icon, image=$imageUrl")
+        // notification.display() - Removed, let OneSignal auto-display after this function finishes
+        Log.d(TAG, "Notification processed with image=$imageUrl")
     }
 
     private fun ensureChannel(context: Context) {
@@ -90,7 +89,7 @@ class NotificationServiceExtension : INotificationServiceExtension {
             CHANNEL_NAME,
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Push notifications for Zod Rewards"
+            description = "Push notifications for HitBox Smash"
             enableVibration(true)
             vibrationPattern = longArrayOf(0L, 300L, 100L, 300L)
            // setSound(soundUri, audioAttributes)

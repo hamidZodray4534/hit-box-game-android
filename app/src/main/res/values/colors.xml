@@ -34,4 +34,5 @@
     <color name="rr_text_muted">#6B5A4A</color>
     <color name="rr_gem_blue">#4488FF</color>
     <color name="rr_progress_text">#C97B1A</color>
+    <color name="update_button_color">#73330A</color>
 </resources>

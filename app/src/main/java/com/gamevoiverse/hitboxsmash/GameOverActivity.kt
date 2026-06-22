@@ -17,8 +17,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.gamevoiverse.hitboxsmash.helper.AppManager
 import com.gamevoiverse.hitboxsmash.helper.monetize.ads_provider
 import com.gamevoiverse.hitboxsmash.helper.monetize.ads_provider.preloadAllRewarded
-import com.gamevoiverse.hitboxsmash.R
 import com.gamevoiverse.hitboxsmash.databinding.ActivityGameOverBinding
+import com.gamevoiverse.hitboxsmash.utills.AppDialog
 
 class GameOverActivity : AppCompatActivity() {
 
@@ -36,7 +36,7 @@ class GameOverActivity : AppCompatActivity() {
         const val RESULT_HOME = Activity.RESULT_FIRST_USER + 1      // = 2
 
         // Configuration
-        private const val MIN_SCORE_FOR_CLAIM = 5
+        private const val MIN_SCORE_FOR_CLAIM = 10
         private const val POINTS_PER_GEM = 100
     }
 
@@ -91,6 +91,14 @@ class GameOverActivity : AppCompatActivity() {
 
             binding.tvFinalScore.text = finalScore.toString()
             binding.tvGemReward.text = "+$gemReward Gem"
+            binding.btnTapToClaim.visibility=View.VISIBLE
+        } else{
+            binding.tvFinalScore.text = finalScore.toString()
+            binding.tvGemReward.text = "0 Gem"
+            binding.btnTapToClaim.visibility=View.GONE
+            binding.root.postDelayed({
+                AppDialog.lowScoreDialog(this) { handleRetry() }
+            }, 300)
         }
     }
 
@@ -131,6 +139,8 @@ class GameOverActivity : AppCompatActivity() {
     private fun handleClaimReward() {
 
         if (!claimed) {
+            binding.btnTapToClaim.isEnabled = false
+            binding.tvClaimText.text = "Reward Loading..."
             showRewardedAd()
         }
     }
@@ -155,16 +165,22 @@ class GameOverActivity : AppCompatActivity() {
                 onFailedCallback = {
                     Log.e(TAG, "All ad networks failed inside ads_provider")
                     Toast.makeText(this, "Ads not ready.", Toast.LENGTH_SHORT).show()
+                    binding.btnTapToClaim.isEnabled = true
+                    binding.tvClaimText.text = "TAP TO CLAIM "
                 })
         } else {
             Log.w(TAG, "No Ad config found for game_over section")
             Toast.makeText(this, "Ad not available right now.", Toast.LENGTH_SHORT).show()
+            binding.btnTapToClaim.isEnabled = true
+            binding.tvClaimText.text = "TAP TO CLAIM "
         }
     }
 
     private fun onRewardSuccess(currentGems: Int, rewardAmount: Int) {
         if (!claimed) {
             claimed = true
+            binding.btnTapToClaim.isEnabled = true
+            binding.tvClaimText.text = "TAP TO CLAIM "
             playPulseAnimation(binding.btnTapToClaim)
             val finalReward = if (rewardAmount > 0) rewardAmount else gemReward
            // Toast.makeText(this, "🎉 Reward Claimed! +$finalReward Gem", Toast.LENGTH_SHORT).show()
