@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+# APK & AAB files
+*.apk
+*.aab
+
+# Release folders (optional)
+release/
+app/release/
