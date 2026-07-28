@@ -19,6 +19,7 @@ import com.gamevoiverse.hitboxsmash.helper.AppManager
 import com.gamevoiverse.hitboxsmash.helper.apicall.RetrofitClient
 import com.gamevoiverse.hitboxsmash.helper.model.AdSetting
 import com.gamevoiverse.hitboxsmash.helper.model.AdxAccount
+import com.gamevoiverse.hitboxsmash.helper.monetize.CloudX_Ad
 import com.gamevoiverse.hitboxsmash.main.MainViewModel
 import com.gamevoiverse.hitboxsmash.utills.AppDialog
 import com.gamevoiverse.hitboxsmash.utills.PubGloryTracker
@@ -293,6 +294,19 @@ class SplashActivity : AppCompatActivity() {
                             enabled   = true
                         )
                     )
+
+                    // Save CloudX ad settings
+                    appManager.saveCloudXAdSetting(
+                        AdSetting(
+                            appId     = adSettings.cloudX?.app_id ?: "",
+                            placement = adSettings.cloudX?.reward_unit_id ?: "",
+                            enabled   = true,
+                            id        = adSettings.cloudX?.id ?: 0
+                        )
+                    )
+
+                    // Initialize CloudX SDK now that app_id is available
+                    CloudX_Ad.initialize(this@SplashActivity)
 
 
                     appManager.saveAdNetworkConfig(homeData.adNetworkConfiguration)

@@ -127,67 +127,13 @@ class AppController : Application(), Application.ActivityLifecycleCallbacks {
                 }
             }
 
-            // Unity
-            delay(3_000)
-            try {
-                SdkInitManager.ensureUnity(this@AppController)
-            } catch (e: Exception) {
-                Log.e(TAG, "Unity init failed: ${e.message}")
-            }
+
 
 
 
         }
     }
 
-    /*private fun initSdkStaggered() {
-        appScope.launch {
-
-            // AdMob (delay so cold-start UI appears first)
-            delay(1_000)
-            if (!mobileAdsInitialized) {
-                mobileAdsInitialized = true
-                withContext(Dispatchers.Main) {
-                    try {
-                        MobileAds.initialize(this@AppController) {
-                            Log.d(TAG, "MobileAds initialized")
-                            // Pre-warm rewarded ad once SDK is ready
-                            AdxAdapter.loadAd(this@AppController)
-                        }
-                    } catch (e: Exception) {
-                        mobileAdsInitialized = false
-                        Log.e(TAG, "MobileAds init failed: ${e.message}")
-                    }
-                }
-            }
-
-            // Facebook Audience Network
-            delay(3_000)
-            withContext(Dispatchers.Main) {
-                try {
-                    AudienceNetworkAds.initialize(this@AppController)
-                } catch (e: Exception) {
-                    Log.e(TAG, "AudienceNetwork init failed: ${e.message}")
-                }
-            }
-
-            // Unity
-            delay(3_000)
-            try {
-                SdkInitManager.ensureUnity(this@AppController)
-            } catch (e: Exception) {
-                Log.e(TAG, "Unity init failed: ${e.message}")
-            }
-
-            // FairBid
-            delay(3_000)
-            try {
-                SdkInitManager.ensureFairBid(this@AppController)
-            } catch (e: Exception) {
-                Log.e(TAG, "FairBid init failed: ${e.message}")
-            }
-        }
-    }*/
 
     private fun registerNetworkListener() {
         connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -201,7 +147,7 @@ class AppController : Application(), Application.ActivityLifecycleCallbacks {
                 mainThreadHandler.post {
                     Log.w(TAG, "Network lost")
                     // TODO: show no-internet dialog when helper is available
-                    // currentActivityRef.get().get()?.let { showNoInternetDialog(it) }
+                    currentActivityRef.get().get()?.let { com.gamevoiverse.hitboxsmash.utills.AppDialog.no_internet_dialog(it) }
                 }
             }
         }
@@ -215,6 +161,18 @@ class AppController : Application(), Application.ActivityLifecycleCallbacks {
 
     override fun onActivityResumed(activity: Activity) {
         currentActivityRef.set(WeakReference(activity))
+
+        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork
+        val capabilities = connectivityManager.getNetworkCapabilities(network)
+        val hasInternet = capabilities != null && (
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+        )
+        
+        if (!hasInternet) {
+            com.gamevoiverse.hitboxsmash.utills.AppDialog.no_internet_dialog(activity)
+        }
     }
 
     override fun onActivityPaused(activity: Activity) {

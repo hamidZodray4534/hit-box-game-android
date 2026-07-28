@@ -260,10 +260,8 @@ object ads_provider {
                     FairBid_Ad.showRewardedAd(activity, onAdComplete = {
                         runDTAdCallbacksWithDelay(activity)
                         onComplete()
-                        preloadAllRewarded(activity)
                     }, onAdFailed = {
                         onFailed()
-                        preloadAllRewarded(activity)
                     }, onAdClicked = { onClicked() })
                 }
             }
@@ -272,10 +270,8 @@ object ads_provider {
                 AdxAdapter.showAd(activity, onUserEarnedReward = {
                     runAdCallbacksWithDelay(activity)
                     onComplete()
-                    preloadAllRewarded(activity)
                 }, onAdComplete = {}, onAdFailed = {
                     onFailed()
-                    preloadAllRewarded(activity)
                 }, onAdClicked = { onClicked() })
             }
 
@@ -286,25 +282,7 @@ object ads_provider {
                     onAdClicked = { onClicked() })
             }
 
-            "inmobi" -> {
-                InMobi_Ad.showRewardedAd(activity, onAdComplete = {
-                    onComplete()
-                    preloadAllRewarded(activity)
-                }, onAdFailed = {
-                    onFailed()
-                    preloadAllRewarded(activity)
-                }, onAdClicked = { onClicked() })
-            }
 
-            "unity ads" -> {
-                Unity_Ad.showRewardedAd(activity, onAdComplete = {
-                    onComplete()
-                    preloadAllRewarded(activity)
-                }, onAdFailed = {
-                    onFailed()
-                    preloadAllRewarded(activity)
-                })
-            }
 
             "admob meta bidding", "admob" -> {
                 AdMobBiddingManager.showAd(
@@ -312,11 +290,9 @@ object ads_provider {
                     onReward = { sc_click_taskAdd(activity, coin, play_from, task_id) },
                     onAdComplete = {
                         onComplete()
-                        preloadAllRewarded(activity)
                     },
                     onAdFailed = {
                         onFailed()
-                        preloadAllRewarded(activity)
                     },
                     onAdClicked = { onClicked() })
             }
@@ -325,15 +301,26 @@ object ads_provider {
                 if (VungleRewardedManager.isAvailable()) {
                     VungleRewardedManager.show(activity, onReward = {
                         onComplete()
-                        preloadAllRewarded(activity)
                     }, onClosed = {
                         onComplete()
-                        preloadAllRewarded(activity)
                     })
                 } else {
                     VungleRewardedManager.load(activity)
                     onFailed()
                 }
+            }
+
+            "cloudx", "cloud x", "cloud-x" -> {
+                CloudX_Ad.showRewardedAd(
+                    activity,
+                    onAdComplete = {
+                        onComplete()
+                    },
+                    onAdFailed = {
+                        onFailed()
+                    },
+                    onAdClicked = { onClicked() }
+                )
             }
 
             else -> {
@@ -347,8 +334,8 @@ object ads_provider {
         when (adNetwork.lowercase()) {
             "digitalturbine", "fairbid" -> FairBid_Ad.requestRewarded(activity)
             "adx" -> AdxAdapter.loadAd(activity)
-            "unity ads" -> Unity_Ad.loadRewardedAd()
             "vungle" -> VungleRewardedManager.init(activity)
+            "cloudx", "cloud x", "cloud-x" -> CloudX_Ad.requestRewarded(activity)
         }
     }
 
@@ -385,12 +372,8 @@ object ads_provider {
         }, 300)
 
         handler.postDelayed({
-            try {
-                Unity_Ad.loadRewardedAd()
-            } catch (e: Exception) {
-                Log.e(TAG, "Unity preload failed", e)
-            }
-        }, 450)
+            try { CloudX_Ad.requestRewarded(appContext) } catch (e: Exception) { Log.e(TAG, "CloudX preload failed", e) }
+        }, 600)
     }
 
     private fun getImpressionLimit(activity: Activity, adNetwork: String): Int {

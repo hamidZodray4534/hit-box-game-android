@@ -15,11 +15,6 @@ dependencyResolutionManagement {
         flatDir { dirs("app/libs") }
 
         maven { url = uri("https://jitpack.io") }
-
-        maven {
-            name = "Pangle's maven repository"
-            url = uri("https://artifact.bytedance.com/repository/pangle")
-        }
     }
 }
 

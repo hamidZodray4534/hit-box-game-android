@@ -2,108 +2,82 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/main_background_bg"
     android:fitsSystemWindows="true"
     android:scrollbars="none">
 
-    <RelativeLayout
-        android:id="@+id/root_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
+   <androidx.constraintlayout.widget.ConstraintLayout
+       android:layout_width="match_parent"
+       android:layout_height="match_parent">
+      <ImageView
+          app:layout_constraintTop_toTopOf="parent"
+          app:layout_constraintEnd_toEndOf="parent"
+          app:layout_constraintStart_toStartOf="parent"
+          android:id="@+id/img"
+          android:layout_width="@dimen/_229sdp"
+          android:layout_height="@dimen/_230sdp"
+          android:layout_marginTop="@dimen/_20sdp"
+          android:src="@drawable/image_update" />
+      <TextView
+          android:id="@+id/textView1"
+          app:layout_constraintEnd_toEndOf="parent"
+          app:layout_constraintStart_toStartOf="parent"
+          app:layout_constraintTop_toBottomOf="@+id/img"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:textAlignment="center"
+          android:letterSpacing="0.06"
+          android:fontFamily="@font/epilogue_bold"
+          android:text="UPDATE\nREQUIRED"
+          android:textColor="@color/white"
+          android:textSize="@dimen/_24ssp" />
 
-        <TextView
-            android:id="@+id/textView1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
-            android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/_50sdp"
-            android:fontFamily="@font/poppins_regular"
-            android:text="🎉  New Update Available!   🎉"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_19ssp" />
+      <TextView
+          android:id="@+id/textView2"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:fontFamily="@font/lexend"
+          android:layout_marginTop="@dimen/_14sdp"
+          android:text="Update the game to continue"
+          android:textAlignment="center"
+          android:textColor="#DEC1AF"
+          android:textSize="@dimen/_12ssp"
+          app:layout_constraintEnd_toEndOf="parent"
+          app:layout_constraintStart_toStartOf="parent"
+          app:layout_constraintTop_toBottomOf="@+id/textView1" />
+      <LinearLayout
+          android:id="@+id/btnUpdate"
+          app:layout_constraintEnd_toEndOf="parent"
+          app:layout_constraintStart_toStartOf="parent"
+          app:layout_constraintTop_toBottomOf="@+id/textView2"
+          android:layout_width="match_parent"
+          android:orientation="horizontal"
+          android:gravity="center"
+          android:layout_height="@dimen/_46sdp"
+          android:layout_marginStart="@dimen/_40sdp"
+          android:layout_marginTop="@dimen/_100sdp"
+          android:layout_marginEnd="@dimen/_40sdp"
+          android:background="@drawable/update_btn"
+          >
 
+         <TextView
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:layout_gravity="center"
+             android:fontFamily="@font/epilogue_black"
+             android:gravity="center"
+             android:textAllCaps="true"
+             android:text="Update now  "
+             android:textColor="@color/white"
+             android:textSize="@dimen/_16ssp" />
+         <ImageView
+             android:layout_width="@dimen/_16sdp"
+             android:layout_height="@dimen/_16sdp"
+             android:src="@drawable/image_download" />
 
-        <ImageView
-            android:id="@+id/img"
-            android:layout_width="@dimen/_100sdp"
-            android:layout_height="@dimen/_100sdp"
-            android:layout_below="@+id/textView1"
-            android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/_50sdp"
-            android:src="@drawable/hit_box_logo" />
+      </LinearLayout>
 
-        <TextView
-            android:id="@+id/textView2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/img"
-            android:layout_centerInParent="true"
-            android:layout_marginStart="@dimen/_30sdp"
-            android:layout_marginTop="@dimen/_32sdp"
-            android:layout_marginEnd="@dimen/_30sdp"
-            android:fontFamily="@font/poppins_regular"
-            android:gravity="center"
-            android:text="Update your application to the latest version."
-            android:textColor="@color/white"
-            android:textSize="@dimen/_18ssp" />
-
-        <TextView
-            android:id="@+id/textView3"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/textView2"
-            android:layout_centerInParent="true"
-            android:layout_marginStart="@dimen/_30sdp"
-            android:layout_marginTop="@dimen/_12sdp"
-            android:layout_marginEnd="@dimen/_30sdp"
-            android:fontFamily="@font/poppins_regular"
-            android:gravity="center"
-            android:text="A new version of the app is available with exciting features, improvements, and bug fixes. Update now for the best experience!"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_10ssp" />
-
-
-        <LinearLayout
-            android:id="@+id/btnUpdate"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_45sdp"
-            android:layout_below="@+id/textView3"
-            android:layout_marginStart="@dimen/_40sdp"
-            android:layout_marginTop="@dimen/_100sdp"
-            android:layout_marginEnd="@dimen/_40sdp"
-            android:background="@drawable/rggg"
-            android:backgroundTint="@color/update_button_color"
-            >
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:fontFamily="@font/poppins_semibold"
-                android:gravity="center"
-                android:text="Update now"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_16ssp" />
-
-        </LinearLayout>
-
-
-        <ImageView
-            android:id="@+id/closeBtn"
-            android:layout_width="@dimen/_30sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_below="@+id/btnUpdate"
-            android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/_10sdp"
-            android:src="@drawable/ic_close" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_20sdp"
-            android:layout_below="@+id/closeBtn" />
-
-
-    </RelativeLayout>
+   </androidx.constraintlayout.widget.ConstraintLayout>
 
 </ScrollView>

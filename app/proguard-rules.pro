@@ -105,6 +105,10 @@
 -keep class com.fyber.** { *; }
 -dontwarn com.fyber.**
 
+# CloudX SDK
+-keep class io.cloudx.** { *; }
+-dontwarn io.cloudx.**
+
 #-------------------------------------------------
 # 5. OneSignal
 #-------------------------------------------------

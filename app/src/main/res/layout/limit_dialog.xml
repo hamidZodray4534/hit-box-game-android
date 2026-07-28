@@ -10,8 +10,6 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/_350sdp"
         android:layout_centerInParent="true"
-        android:layout_marginStart="@dimen/_13sdp"
-        android:layout_marginEnd="@dimen/_13sdp"
         android:background="@drawable/bg_bottom_sheet_dialog">
 
         <LinearLayout

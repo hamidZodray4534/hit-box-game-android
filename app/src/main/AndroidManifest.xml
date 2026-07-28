@@ -52,6 +52,7 @@
                 <data android:scheme="https" android:host="hitboxadmin.bonixgames.com" />
                 <!-- Custom App Scheme -->
                 <data android:scheme="hitboxsmash" android:host="referral" />
+                <data android:scheme="gamevoiversehitboxsmash" android:host="referral" />
             </intent-filter>
         </activity>
         <!-- Main Game Activity -->
@@ -67,6 +68,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="hitboxsmash" />
+                <data android:scheme="gamevoiversehitboxsmash" />
             </intent-filter>
         </activity>
         <activity

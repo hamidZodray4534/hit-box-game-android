@@ -32,54 +32,8 @@ class AppManager private constructor(private val context: Context) {
     }
 
     private val prefs: SharedPreferences by lazy {
-        createEncryptedPrefs() ?: fallbackAfterClear()
+        context.getSharedPreferences(Const.PREF_NAME + "_plain", Context.MODE_PRIVATE)
     }
-    private fun createEncryptedPrefs(): SharedPreferences? {
-        return try {
-            val masterKey = MasterKey.Builder(context)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-            EncryptedSharedPreferences.create(
-                context,
-                Const.PREF_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
-        } catch (e: Exception) {
-            Log.e("AppManager", "EncryptedSharedPreferences failed: ${e.message}")
-            deleteEncryptedPrefsFile()
-            null
-        }
-    }
-    private fun fallbackAfterClear(): SharedPreferences {
-        return try {
-            val masterKey = MasterKey.Builder(context)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-            EncryptedSharedPreferences.create(
-                context,
-                Const.PREF_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
-        } catch (e: Exception) {
-            Log.d("AppManager", "Fallback also failed — using plain prefs: ${e.message}")
-            context.getSharedPreferences(Const.PREF_NAME + "_plain", Context.MODE_PRIVATE)
-        }
-    }
-   /* private val prefs: SharedPreferences by lazy {
-        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-
-        EncryptedSharedPreferences.create(
-            context,
-            Const.PREF_NAME,
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-    }*/
 
     @Volatile
     private var cachedUser: User? = null
@@ -98,6 +52,9 @@ class AppManager private constructor(private val context: Context) {
 
     @Volatile
     private var cachedVungleAdSetting: AdSetting? = null
+
+    @Volatile
+    private var cachedCloudXAdSetting: AdSetting? = null
 
     @Volatile
     private var cachedOffer: com.gamevoiverse.hitboxsmash.model.Offer? = null
@@ -268,6 +225,25 @@ class AppManager private constructor(private val context: Context) {
             .apply()
     }
 
+    fun saveCloudXAdSetting(setting: AdSetting?) {
+        cachedCloudXAdSetting = setting
+        prefs.edit().putString(Const.CLOUDX_AD_SETTING, Gson().toJson(setting)).apply()
+    }
+
+    fun getCloudXAdSetting(): AdSetting? {
+        if (cachedCloudXAdSetting != null) return cachedCloudXAdSetting
+        val json = prefs.getString(Const.CLOUDX_AD_SETTING, null)
+        cachedCloudXAdSetting = json?.let {
+            try { Gson().fromJson(it, AdSetting::class.java) } catch (e: Exception) { null }
+        }
+        return cachedCloudXAdSetting
+    }
+
+    fun clearCloudXAdSetting() {
+        cachedCloudXAdSetting = null
+        prefs.edit().remove(Const.CLOUDX_AD_SETTING).apply()
+    }
+
 
     fun clearUserData() {
         cachedUser = null
@@ -276,10 +252,11 @@ class AppManager private constructor(private val context: Context) {
         cachedAdConfig = null
         cachedDigitalTurbineAdSetting = null
         cachedVungleAdSetting = null
+        cachedCloudXAdSetting = null
         try {
             prefs.edit().clear().apply()
         } catch (e: Exception) {
-            deleteEncryptedPrefsFile()
+            Log.e("AppManager", "Failed to clear prefs: ${e.message}")
         }
     }
 
@@ -288,31 +265,17 @@ class AppManager private constructor(private val context: Context) {
         cachedUser = null
         cachedSetting = null
         cachedAdxAccount = null
+        cachedCloudXAdSetting = null
         try {
             prefs.edit().remove(Const.USER).remove(Const.IS_LOGIN).remove(Const.SETTING)
-                .remove(Const.ADX_ACCOUNT).remove(Const.DIGITAL_TURBINE_AD_SETTING).apply()
+                .remove(Const.ADX_ACCOUNT).remove(Const.DIGITAL_TURBINE_AD_SETTING)
+                .remove(Const.CLOUDX_AD_SETTING).apply()
         } catch (e: Exception) {
-            deleteEncryptedPrefsFile()
+            Log.e("AppManager", "Failed to logout: ${e.message}")
         }
     }
 
-    private fun deleteEncryptedPrefsFile() {
-        try {
-            // Delete corrupted prefs file
-            val prefsFile = File(context.filesDir.parent, "shared_prefs/${Const.PREF_NAME}.xml")
-            if (prefsFile.exists()) prefsFile.delete()
 
-            // Delete master key from Android Keystore
-            val keyStore = java.security.KeyStore.getInstance("AndroidKeyStore")
-            keyStore.load(null)
-            if (keyStore.containsAlias(MasterKey.DEFAULT_MASTER_KEY_ALIAS)) {
-                keyStore.deleteEntry(MasterKey.DEFAULT_MASTER_KEY_ALIAS)
-            }
-            Log.d("AppManager", "Corrupted prefs cleared")
-        } catch (e: Exception) {
-            Log.e("AppManager", "Failed to clear prefs: ${e.message}")
-        }
-    }
 
 
 }

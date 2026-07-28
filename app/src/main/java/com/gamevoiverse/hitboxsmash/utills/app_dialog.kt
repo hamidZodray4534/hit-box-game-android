@@ -1,5 +1,6 @@
 package com.gamevoiverse.hitboxsmash.utills
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
 import android.content.ActivityNotFoundException
@@ -22,11 +23,14 @@ import com.gamevoiverse.hitboxsmash.SplashActivity
 import com.gamevoiverse.hitboxsmash.R
 
 
+@SuppressLint("StaticFieldLeak")
 object AppDialog {
 
     var currentDialog: Dialog? = null
     private lateinit var dialog_lv: Dialog
     private var megaOfferDialog: Dialog? = null
+    private var noInternetDialog: Dialog? = null
+    private var noInternetDialogActivity: Activity? = null
 
     fun update_dialog(
         activity: Activity,
@@ -59,9 +63,6 @@ object AppDialog {
         }
 
         val rootView = dialog.findViewById<View>(R.id.dialog_root)
-        val closeBtn = dialog.findViewById<ImageView>(R.id.closeBtn)
-        val textView2 = dialog.findViewById<TextView>(R.id.textView2)
-        val textView3 = dialog.findViewById<TextView>(R.id.textView3)
         val btnUpdate = dialog.findViewById<LinearLayout>(R.id.btnUpdate)
 
         rootView?.let { view ->
@@ -71,22 +72,6 @@ object AppDialog {
                 .setInterpolator(DecelerateInterpolator()).start()
         }
 
-        val dismissWithAnimation = {
-            rootView?.animate()?.alpha(0f)?.translationY(100f)?.setDuration(250)
-                ?.setInterpolator(DecelerateInterpolator())?.withEndAction { dialog.dismiss() }
-                ?.start() ?: dialog.dismiss()
-        }
-
-        if (updaet_switchmustly.equals("on")) {
-            closeBtn.visibility = View.GONE
-        } else {
-            closeBtn.visibility = View.GONE
-        }
-        closeBtn.setOnClickListener {
-            dismissWithAnimation()
-        }
-        textView2.text = update_title
-        textView3.text = update_subtitle
 
         btnUpdate.setOnClickListener {
             val appPackageName = activity.packageName
@@ -120,6 +105,139 @@ object AppDialog {
 
     }
 
+    fun no_internet_dialog(
+        activity: Activity,
+    ) {
+        if (noInternetDialog?.isShowing == true && noInternetDialogActivity === activity) return
+        
+        try {
+            if (noInternetDialog?.isShowing == true) {
+                noInternetDialog?.dismiss()
+            }
+        } catch (e: Exception) {}
+
+        val dialog = Dialog(activity).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(R.layout.no_internet_dialog)
+
+            setCancelable(false)
+
+            window?.apply {
+                setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
+                setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT
+                )
+                setGravity(Gravity.BOTTOM)
+                attributes = attributes?.apply {
+                    dimAmount = 0.6f
+                    flags = flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                }
+                setWindowAnimations(R.style.BottomDialogAnimation)
+            }
+        }
+
+        val rootView = dialog.findViewById<View>(R.id.dialog_root)
+        val btnUpdate = dialog.findViewById<LinearLayout>(R.id.btnUpdate)
+
+        rootView?.let { view ->
+            view.alpha = 0f
+            view.translationY = 100f
+            view.animate().alpha(1f).translationY(0f).setDuration(350)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }
+
+
+        btnUpdate.setOnClickListener {
+            val connectivityManager = activity.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            val network = connectivityManager.activeNetwork
+            val capabilities = connectivityManager.getNetworkCapabilities(network)
+            val hasInternet = capabilities != null && (
+                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)
+            )
+
+            if (hasInternet) {
+                dialog.dismiss()
+            } else {
+                android.widget.Toast.makeText(activity, "Still no internet connection", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+
+
+        try {
+            if (!activity.isFinishing && !dialog.isShowing) {
+                dialog.show()
+                noInternetDialog = dialog
+                noInternetDialogActivity = activity
+                dialog.setOnDismissListener {
+                    if (noInternetDialog == dialog) {
+                        noInternetDialog = null
+                        noInternetDialogActivity = null
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+
+    }
+
+    fun maintainance_dialog(
+        activity: Activity,
+        updaet_switchmustly: String,
+    ) {
+        val dialog = Dialog(activity).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(R.layout.maintainance_dialog)
+            if (updaet_switchmustly.equals("on")) {
+                setCancelable(false)
+            } else {
+                setCancelable(true)
+            }
+
+            window?.apply {
+                setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
+                setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT
+                )
+                setGravity(Gravity.BOTTOM)
+                attributes = attributes?.apply {
+                    dimAmount = 0.6f
+                    flags = flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                }
+                setWindowAnimations(R.style.BottomDialogAnimation)
+            }
+        }
+
+        val rootView = dialog.findViewById<View>(R.id.dialog_root)
+        val btnUpdate = dialog.findViewById<LinearLayout>(R.id.btnUpdate)
+
+        rootView?.let { view ->
+            view.alpha = 0f
+            view.translationY = 100f
+            view.animate().alpha(1f).translationY(0f).setDuration(350)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }
+
+
+        btnUpdate.setOnClickListener {
+            //handle maintainance when click this button then close application fully
+
+        }
+
+
+        try {
+            if (!activity.isFinishing && !dialog.isShowing) {
+                dialog.show()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+
+    }
+
 
     fun dailyLimitDialog(activity: Activity) {
         val dialog = Dialog(activity).apply {
@@ -131,7 +249,7 @@ object AppDialog {
                 setLayout(
                     WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT
                 )
-                setGravity(Gravity.CENTER)
+                setGravity(Gravity.BOTTOM)
                 attributes = attributes?.apply {
                     dimAmount = 0.6f
                     flags = flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
@@ -184,7 +302,7 @@ object AppDialog {
                 setLayout(
                     WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT
                 )
-                setGravity(Gravity.CENTER)
+                setGravity(Gravity.BOTTOM)
                 attributes = attributes?.apply {
                     dimAmount = 0.6f
                     flags = flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND

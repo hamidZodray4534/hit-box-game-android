@@ -13,8 +13,8 @@ android {
         applicationId = "com.gamevoiverse.hitboxsmash"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.3"
+        versionCode = 8
+        versionName = "1.0.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
     }
@@ -112,15 +112,23 @@ dependencies {
 
     // Ads
     implementation("com.google.android.gms:play-services-ads:24.0.0")
-    implementation("com.unity3d.ads:unity-ads:4.12.2")
     implementation("com.facebook.android:audience-network-sdk:6.18.0")
     implementation("androidx.annotation:annotation:1.9.1")
-    implementation("com.inmobi.monetization:inmobi-ads-kotlin:10.8.0")
     implementation("com.google.ads.mediation:facebook:6.17.0.0")
     implementation("com.vungle:vungle-ads:7.4.2")
-    implementation("com.pangle.global:pag-sdk:7.9.0.9")
     // Fyber FairBid SDK
     implementation("com.fyber:fairbid-sdk:3.62.0")
+
+    // cloudx SDK
+    implementation("io.cloudx:sdk:4.1.1")
+    implementation("io.cloudx:adapter-digitalturbine:8.4.5.0")     // Digital Turbine Marketplace SDK 8.4.5
+    implementation("io.cloudx:adapter-googlewaterfall:25.1.0.0")   // Google Mobile Ads SDK 25.1.0
+    implementation("io.cloudx:adapter-inmobi:11.2.0.0")            // InMobi SDK 11.2.0
+    implementation("io.cloudx:adapter-magnite:1.0.0.0")            // Magnite Ads SDK 1.0.0
+    implementation("io.cloudx:adapter-meta:6.21.0.0")              // Meta Audience Network 6.21.0
+    implementation("io.cloudx:adapter-moloco:4.8.0.0")             // Moloco SDK 4.8.0
+    implementation("io.cloudx:adapter-unityads:4.17.0.0")          // Unity Ads SDK 4.17.0
+    implementation("io.cloudx:adapter-vungle:7.7.3.0")
 
     // OneSignal
     implementation("com.onesignal:OneSignal:5.1.6")

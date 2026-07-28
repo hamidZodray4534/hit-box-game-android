@@ -135,8 +135,17 @@ class LoginActivity : AppCompatActivity() {
     private fun launchGoogleSignIn() {
         setSignInLoading(true)
         googleSignInClient.signOut().addOnCompleteListener {
+            // The Activity may have finished/been destroyed while signOut() was in flight.
+            if (isFinishing || isDestroyed) {
+                return@addOnCompleteListener
+            }
+
             val signInIntent = googleSignInClient.signInIntent
-            googleSignInLauncher.launch(signInIntent)
+            try {
+                googleSignInLauncher.launch(signInIntent)
+            } catch (e: IllegalStateException) {
+                setSignInLoading(false)
+            }
         }
     }
 
